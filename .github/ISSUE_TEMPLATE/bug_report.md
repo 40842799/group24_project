@@ -10,9 +10,9 @@ assignees: ""
 Describe what went wrong.
 
 ## Steps to reproduce
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 ## Expected behaviour
 Explain what should happen.
@@ -21,15 +21,25 @@ Explain what should happen.
 Explain what happened instead.
 
 ## Screenshots or evidence
-Attach screenshots, error messages or test results.
+Attach screenshots, error messages, logs or test results.
 
 ## Environment
+- Application version:
 - Operating system:
 - Java version:
+- Docker version (if applicable):
 - Branch:
+
+## Priority
+- [ ] High
+- [ ] Medium
+- [ ] Low
 
 ## Suggested fix
 Describe a possible solution, if known.
 
 ## Related issues or pull requests
-Add links to any related issues or pull requests.
+Link any relevant issues or pull requests.
+
+## Additional information
+Include any other relevant details.
