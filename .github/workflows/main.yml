@@ -3,11 +3,12 @@ name: Build and test Group 24 app
 on: push
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
-  build:
+  unit-tests-and-build:
+    name: Unit Tests and Build
     runs-on: ubuntu-22.04
     timeout-minutes: 10
 
@@ -32,11 +33,36 @@ jobs:
           flags: unit-tests
           verbose: true
 
-      - name: Build application
-        run: mvn --batch-mode clean package
+      - name: Build Application
+        run: mvn --batch-mode clean package -DskipUnitTests
+
+      - name: Verify JAR runs standalone
+        run: java -jar target/devopsApp.jar --help
 
       - name: Test application with MySQL
         run: docker compose up --build --abort-on-container-exit --exit-code-from app
+
+      - name: Copy CSV output
+        run: docker compose cp app:/tmp/output ./output
+
+      - name: List output
+        run: ls -R output
+
+      - name: Deploy CSVs to output branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./output
+          publish_branch: output
+
+      - name: Release on GitHub
+        uses: marvinpinto/action-automatic-releases@latest
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          prerelease: false
+          automatic_release_tag: latest
+          files: |
+            ./target/*.jar
 
       - name: Show container logs
         if: always()
@@ -65,7 +91,7 @@ jobs:
         run: docker compose up -d --wait db
 
       - name: Integration Tests
-        run: mvn --batch-mode verify
+        run: mvn --batch-mode verify -DskipUnitTests
 
       - name: CodeCov
         uses: codecov/codecov-action@v5
