@@ -3,7 +3,7 @@
 The pom.xml is Maven's project recipe.
 It tells Maven what your project is, what it needs, and how to build it.
 
-Project identity: com.napier.devops:group24_project, version 0.1.0.0.
+Project identity: com.napier.devops:group24_project, version 1.0.0
 
 Properties: compile with Java 17 and read source files as UTF-8.
 
@@ -26,7 +26,7 @@ In short, mvn package compiles the code, runs the tests, and produces one runnab
 
     <groupId>com.napier.devops</groupId>
     <artifactId>group24_project</artifactId>
-    <version>0.1.0.0</version>
+    <version>1.0.0</version>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
