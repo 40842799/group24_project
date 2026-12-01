@@ -1,12 +1,18 @@
-name: Build and test Group 24 app
+name: Build, Test and Deploy Group 24 app
 
-on: push
+on:
+   push:
+      branches: [master, develop]
+      tags: [ 'v*' ]
+   pull_request:
+      branches: [master, develop]
 
 permissions:
   contents: write
   id-token: write
 
 jobs:
+
   unit-tests-and-build:
     name: Unit Tests and Build
     runs-on: ubuntu-22.04
@@ -48,22 +54,6 @@ jobs:
       - name: List output
         run: ls -R output
 
-      - name: Deploy CSVs to output branch
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./output
-          publish_branch: output
-
-      - name: Release on GitHub
-        uses: marvinpinto/action-automatic-releases@latest
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          prerelease: false
-          automatic_release_tag: latest
-          files: |
-            ./target/*.jar
-
       - name: Show container logs
         if: always()
         run: docker compose logs
@@ -71,6 +61,19 @@ jobs:
       - name: Stop containers
         if: always()
         run: docker compose down
+
+      - name: Upload application JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: devops-app-jar
+          path: target/devopsApp.jar
+
+      - name: Upload CSV output
+        uses: actions/upload-artifact@v4
+        with:
+         name: csv-output
+         path: ./output
+
 
   integration-tests:
     name: Integration Tests
@@ -104,3 +107,48 @@ jobs:
       - name: Stop database
         if: always()
         run: docker compose down
+
+
+  deploy:
+    name: Deploy Releases and CSVs
+    needs: [ unit-tests-and-build, integration-tests ]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download CSV output
+        uses: actions/download-artifact@v4
+        with:
+          name: csv-output
+          path: ./output
+
+
+      - name: Deploy CSVs to output branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./output
+          publish_branch: output
+
+
+      - name: Download application JAR
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/download-artifact@v4
+        with:
+          name: devops-app-jar
+          path: ./target
+
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: marvinpinto/action-automatic-releases@latest
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          prerelease: false
+          title: ${{ github.ref_name }}
+          files: |
+            ./target/*.jar
+
+
+
+      
