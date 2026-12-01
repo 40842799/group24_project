@@ -2,6 +2,23 @@ package com.napier.devops;
 
 import java.sql.SQLException;
 
+/**
+ * Main entry point for the Population Reporting System.
+ *
+ * Generates 32 population reports using the MySQL world database,
+ * covering countries, cities, capital cities, population breakdowns
+ * and language statistics.
+ *
+ * Command-line options allow users to customise geographical filters,
+ * the number of results in Top-N reports and the CSV export directory.
+ * Default settings allow the application to run unattended.
+ *
+ * The application validates input, initialises the reporting service
+ * and executes each report in sequence.
+ *
+ * Database connectivity and report generation are handled by
+ * the Reports class.
+ */
 public class PopulationReportingApp
 {
     public static void main(String[] args) throws SQLException {
@@ -29,9 +46,12 @@ public class PopulationReportingApp
         // Connection connection = DriverManager.getConnection(url, user, password)
 
         try {
-            // Instantiate PrintReport with the active connection
+            // Initialise the reporting service using database configuration
+            // supplied through the DB_URL, DB_USER and DB_PASSWORD
+            // environment variables.
             Reports report = new Reports();
             activeReports = report;
+            // Use the custom CSV export directory when one is supplied.
             if (settings.exportDir != null) {
                 report.setExportDir(java.nio.file.Paths.get(settings.exportDir));
             }
