@@ -28,10 +28,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Unit Tests
+      - name: Run Unit Tests
         run: mvn --batch-mode test
 
-      - name: CodeCov
+      - name: Upload Coverage to CodeCov
         uses: codecov/codecov-action@v5
         with:
           use_oidc: true
@@ -93,10 +93,10 @@ jobs:
       - name: Start world database
         run: docker compose up -d --wait db
 
-      - name: Integration Tests
+      - name: Run Integration Tests
         run: mvn --batch-mode verify -DskipUnitTests
 
-      - name: CodeCov
+      - name: Upload Coverage to CodeCov
         uses: codecov/codecov-action@v5
         with:
           use_oidc: true
