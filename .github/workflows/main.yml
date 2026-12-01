@@ -107,3 +107,50 @@ jobs:
       - name: Stop database
         if: always()
         run: docker compose down
+
+
+  deploy:
+    name: Deploy Releases and CSVs
+    needs: [ unit-tests-and-build, integration-tests ]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download CSV output
+        uses: actions/download-artifact@v4
+        with:
+          name: csv-output
+          path: ./output
+
+
+      - name: Deploy CSVs to output branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./output
+          publish_branch: output
+
+
+      - name: Download application JAR
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/download-artifact@v4
+        with:
+          name: devops-app-jar
+          path: ./target
+
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: marvinpinto/action-automatic-releases@latest
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          prerelease: false
+          title: ${{ github.ref_name }}
+          files: |
+            ./target/*.jar
+
+
+
+      
