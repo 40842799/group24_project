@@ -114,8 +114,6 @@ jobs:
     needs: [ unit-tests-and-build, integration-tests ]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
 
     steps:
       - name: Download CSV output
